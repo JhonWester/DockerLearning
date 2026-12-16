@@ -1,0 +1,27 @@
+services:
+  api:
+    image: products-api:lab4
+    build:
+      context: ./ProductsApi
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=ProductsDb;User Id=sa;Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+    depends_on:
+      - db
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD}"
+      MSSQL_PID: Developer
+    volumes:
+      - sqldata:/var/opt/mssql
+    ports:
+      - "1433:1433"
+
+volumes:
+  sqldata:
