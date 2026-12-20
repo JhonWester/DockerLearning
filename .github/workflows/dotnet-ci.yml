@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - master
+    tags:
+      - 'v*.*.*'
   pull_request:
     branches:
       - master
@@ -47,10 +49,19 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build \
-            -t jhonjames18/products-api:ci-${{ github.sha }} \
-            -t jhonjames18/products-api:latest \
-            -f ProductsApi/Dockerfile ProductsApi
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+
+            docker build \
+              -t jhonjames18/products-api:${VERSION} \
+              -t jhonjames18/products-api:ci-${GITHUB_SHA} \
+              -f ProductsApi/Dockerfile ProductsApi
+          else
+            docker build \
+              -t jhonjames18/products-api:ci-${GITHUB_SHA} \
+              -t jhonjames18/products-api:latest \
+              -f ProductsApi/Dockerfile ProductsApi
+          fi
 
       - name: Verify Docker image
         run: docker image ls products-api
@@ -66,8 +77,15 @@ jobs:
       - name: Push Docker image
         if: github.event_name == 'push'
         run: |
-          docker push jhonjames18/products-api:ci-${{ github.sha }}
-          docker push jhonjames18/products-api:latest
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+
+            docker push jhonjames18/products-api:${VERSION}
+            docker push jhonjames18/products-api:ci-${GITHUB_SHA}
+          else
+            docker push jhonjames18/products-api:ci-${GITHUB_SHA}
+            docker push jhonjames18/products-api:latest
+          fi
 
 
 
