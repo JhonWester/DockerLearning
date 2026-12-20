@@ -32,3 +32,16 @@ jobs:
       - name: Build application
         run: dotnet build ProductsApi.csproj --configuration Release --no-restore
         working-directory: ProductsApi
+
+      - name: Publish application
+        run: dotnet publish ProductsApi.csproj --configuration Release --no-build --output ./publish
+        working-directory: ProductsApi
+
+      - name: Upload published application
+        uses: actions/upload-artifact@v4
+        with:
+          name: products-api-publish
+          path: ProductsApi/publish/
+          if-no-files-found: error
+          retention-days: 7
+
