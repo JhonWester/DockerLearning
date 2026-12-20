@@ -103,11 +103,32 @@ jobs:
 
       - name: Promote image to QA
         run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+
+          DIGEST=$(docker buildx imagetools inspect \
+            "jhonjames18/products-api:${VERSION}" |
+            awk '/^Digest:/ {print $2}')
+
+          if [[ -z "$DIGEST" ]]; then
+            echo "Could not retrieve image digest"
+            exit 1
+          fi
+
+          echo "$DIGEST" > digest.txt
+
           docker buildx imagetools create \
             --prefer-index=false \
             --tag jhonjames18/products-api:qa \
-            jhonjames18/products-api:${GITHUB_REF_NAME#v}
-
+            "jhonjames18/products-api@${DIGEST}"
+          
+      - name: Upload image digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-digest
+          path: digest.txt
+          if-no-files-found: error
+          retention-days: 7
+          
   deploy-production:
     name: Deploy to Production
     needs: deploy-qa
@@ -121,12 +142,20 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Download image digest
+        uses: actions/download-artifact@v4
+        with:
+          name: image-digest
+
       - name: Promote image to Production
         run: |
+          DIGEST=$(cat digest.txt)
+
           docker buildx imagetools create \
             --prefer-index=false \
             --tag jhonjames18/products-api:prod \
-            jhonjames18/products-api:${GITHUB_REF_NAME#v}
+            "jhonjames18/products-api@${DIGEST}"
+
 
 
 
