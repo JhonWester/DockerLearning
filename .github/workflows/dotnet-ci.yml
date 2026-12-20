@@ -46,7 +46,11 @@ jobs:
           retention-days: 7
 
       - name: Build Docker image
-        run: docker build -t jhonjames18/products-api:ci-${{ github.sha }} -f ProductsApi/Dockerfile ProductsApi
+        run: |
+          docker build \
+            -t jhonjames18/products-api:ci-${{ github.sha }} \
+            -t jhonjames18/products-api:latest \
+            -f ProductsApi/Dockerfile ProductsApi
 
       - name: Verify Docker image
         run: docker image ls products-api
