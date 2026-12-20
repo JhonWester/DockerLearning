@@ -64,7 +64,7 @@ jobs:
           fi
 
       - name: Verify Docker image
-        run: docker image ls products-api
+        run: docker image ls jhonjames18/products-api
 
       
       - name: Login to Docker Hub
