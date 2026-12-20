@@ -45,3 +45,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Build Docker image
+        run: docker build -t products-api:ci-${{ github.sha }} -f ProductsApi/Dockerfile ProductsApi
+
+      - name: Verify Docker image
+        run: docker image ls products-api
+
+
